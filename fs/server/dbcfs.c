@@ -1215,6 +1215,7 @@ static void processaccept(SOCKET sockethandle, INT tcpflags)
 	SOCKET worksockethandle;
 	struct sockaddr_in address;
 	struct linger lingstr;
+	struct timeval rcv_timeout;
 #if (__USLC__ || defined(_SEQUENT_))
 	size_t addrsize;
 #else
@@ -1262,6 +1263,8 @@ static void processaccept(SOCKET sockethandle, INT tcpflags)
 	setsockopt(worksockethandle, SOL_SOCKET, SO_LINGER, (char *) &lingstr, sizeof(lingstr));
 	i1 = 1;
 	setsockopt(worksockethandle, IPPROTO_TCP, TCP_NODELAY, (char *) &i1, sizeof(i1));
+	rcv_timeout.tv_sec = 20;
+	setsockopt(worksockethandle, SOL_SOCKET, SO_RCVTIMEO, (const char*)&rcv_timeout, sizeof(rcv_timeout));
 
 	if (tcpflags & TCP_SSL) {
 		i1 = tcpsslsinit(worksockethandle, GetCertBio(certificatefilename) /*NULL*/);
